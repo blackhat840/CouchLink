@@ -305,3 +305,8 @@ body.admin { --accent: var(--cyan); --accent-soft: rgba(34, 211, 238, 0.35); }
 /* without a TV (use_tv = false), the TV's parts of the page are hidden */
 body.no-tv #tTv, body.no-tv #tIn, body.no-tv #tGuard, body.no-tv #tSleep, body.no-tv .path,
 body.no-tv #tabCec { display: none; }
+
+/* the HDMI finder: fields it changed, and the button on a device's tile */
+.form-panel input.changed, .form-panel select.changed { border-color: var(--amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.25); }
+#devices .tile .btn { margin-top: 10px; min-height: 36px; padding: 0 12px; font-size: 13px; }
+#devices .tile .hint { white-space: normal; }

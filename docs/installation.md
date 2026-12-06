@@ -79,11 +79,13 @@ Wired Ethernet is the most reliable way to wake the PC. See
 
    - With a TV, use **Find the HDMI inputs**. Turn the TV on, choose how the PC
      is plugged in, press **Scan for devices**, then press **Listen for the PC**
-     and switch the TV to the PC. See
+     and switch to the PC: the TV, or the soundbar or receiver if the PC is
+     plugged into one. To have the TV switch to a streaming box when the PC
+     sleeps, press **Use when the PC sleeps** on its tile. See
      [Finding your CEC addresses](configuration.md#finding-your-cec-addresses).
      Without a TV, turn off "A TV is plugged into the Pi" instead.
 
-     ![Find the HDMI inputs after a scan and a switch to the PC, with the PC, the Pi and the soundbar found](setup-hdmi-inputs.png)
+     ![Find the HDMI inputs after a scan and a switch to the PC, with the PC, the Pi, the soundbar and the streamer found](setup-hdmi-inputs.png)
 
    - Press **Save and restart**. CouchLink starts working.
 

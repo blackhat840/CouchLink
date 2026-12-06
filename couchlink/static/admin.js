@@ -34,13 +34,84 @@
         if (!j.ok) { message(j.message || "CouchLink answered " + j.status); return; }
         drawSettings(j.fields);
         drawKeys(j.keys);
-        drawTodo(j.todo || []);
+        drawTodo(j.todo || [], j.todo_keys || []);
         piLogical = j.pi_logical_address;
         drawFinder(!!j.cec);
         show("panels");
+        if (!shownOnce) {      // the link's #tab, else the first thing to fill in, else the last tab used
+          shownOnce = true;
+          var first = (j.todo_keys || []).map(tabOfKey).filter(Boolean)[0];
+          showTab(location.hash.slice(1) || first || savedTab() || "pc");
+        }
       })
       .catch(function () { message("Could not reach CouchLink. Check that the Pi is on."); });
   }
+
+  // ---- tabs: The PC, TV and inputs, Behavior hold the settings form. API keys and Password
+  // have their own buttons, so the Save bar only shows on the first three.
+  var TABS = ["pc", "tv", "behavior", "keys", "password"];
+  var SETTINGS_TABS = ["pc", "tv", "behavior"];
+  var GROUP_TABS = { "The PC": "pc", "TV and HDMI inputs": "tv" };
+  var TAB_KEY = "couchlink-settings-tab";
+  function tabOfGroup(group) { return GROUP_TABS[group] || "behavior"; }
+  function tabOfKey(key) {
+    var f = fields.filter(function (x) { return x.key === key; })[0];
+    return f ? tabOfGroup(f.group) : null;
+  }
+  function eachEl(selector, fn) { Array.prototype.forEach.call(document.querySelectorAll(selector), fn); }
+  function showTab(name, focusTab) {
+    if (TABS.indexOf(name) < 0) name = "pc";
+    eachEl(".page-tabs .tab", function (b) {
+      var on = b.getAttribute("data-tab") === name;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      if (on && focusTab) b.focus();
+      if (on) scrollTabIntoView(b);
+    });
+    eachEl(".tabpanel", function (p) { p.hidden = p.getAttribute("data-tab") !== name; });
+    $("savebar").hidden = SETTINGS_TABS.indexOf(name) < 0;
+    try { window.localStorage.setItem(TAB_KEY, name); } catch (e) { /* private browsing */ }
+    if (window.history && history.replaceState) history.replaceState(null, "", "#" + name);
+  }
+  // On a phone the tab bar scrolls sideways. Keep the chosen tab in sight, and fade the
+  // edge that has more tabs past it.
+  var tabBar = document.querySelector(".page-tabs");
+  function scrollTabIntoView(b) {
+    var bar = tabBar.getBoundingClientRect(), tab = b.getBoundingClientRect();
+    if (tab.left < bar.left) tabBar.scrollLeft -= bar.left - tab.left + 24;
+    else if (tab.right > bar.right) tabBar.scrollLeft += tab.right - bar.right + 24;
+    fadeTabEdges();
+  }
+  function fadeTabEdges() {
+    tabBar.classList.toggle("more-left", tabBar.scrollLeft > 2);
+    tabBar.classList.toggle("more-right", tabBar.scrollLeft + tabBar.clientWidth < tabBar.scrollWidth - 2);
+  }
+  tabBar.addEventListener("scroll", fadeTabEdges);
+  window.addEventListener("resize", fadeTabEdges);
+  function savedTab() {
+    try { return window.localStorage.getItem(TAB_KEY); } catch (e) { return null; }
+  }
+  eachEl(".page-tabs .tab", function (b) {
+    b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
+    b.addEventListener("keydown", function (e) {     // arrow keys move between tabs
+      var i = TABS.indexOf(b.getAttribute("data-tab"));
+      if (e.key === "ArrowRight") i = (i + 1) % TABS.length;
+      else if (e.key === "ArrowLeft") i = (i + TABS.length - 1) % TABS.length;
+      else if (e.key === "Home") i = 0;
+      else if (e.key === "End") i = TABS.length - 1;
+      else return;
+      e.preventDefault();
+      showTab(TABS[i], true);
+    });
+  });
+  // A dot on a tab that holds unsaved changes (amber) or problems from the last save (red)
+  function markTabs(cls, keys) {
+    eachEl(".page-tabs .tab", function (b) {
+      var tab = b.getAttribute("data-tab");
+      b.classList.toggle(cls, keys.some(function (k) { return tabOfKey(k) === tab; }));
+    });
+  }
+  var shownOnce = false;
 
   // ---- settings
   var fields = [];
@@ -52,15 +123,14 @@
   }
   function drawSettings(list) {
     fields = list;
-    var form = $("settings");
-    form.textContent = "";
+    SETTINGS_TABS.forEach(function (tab) { $("group-" + tab).textContent = ""; });
     var group = null, box = null;
     list.forEach(function (f) {
       if (f.group !== group) {
         group = f.group;
         box = el("fieldset");
         box.appendChild(el("legend", {}, group));
-        form.appendChild(box);
+        $("group-" + tabOfGroup(group)).appendChild(box);
       }
       var id = "f_" + f.key, input;
       var wrap = el("div", { "class": f.kind === "bool" ? "field check" : "field" });
@@ -87,6 +157,8 @@
       if (f.key === "pc_mac") wrap.appendChild(findMacRow());
       box.appendChild(wrap);
     });
+    markTabs("has-problems", []);
+    markChanged();
   }
   function values() {
     var out = {};
@@ -109,11 +181,12 @@
       button.disabled = false;
       note.textContent = j.message || "";
       if (j.result === "login_needed") { show("login"); return; }
+      markTabs("has-problems", (j.problems || []).map(function (p) { return p.split(" ")[0]; }));
       if (j.problems && j.problems.length) {
         problems.textContent = "";
         j.problems.forEach(function (p) { problems.appendChild(el("li", {}, p)); });
         problems.hidden = false;
-        if (note !== $("saveNote")) note.textContent += ". See the list at the bottom of the settings";
+        if (note !== $("saveNote")) note.textContent += ". See the list at the bottom of the screen";
       }
       if (j.result === "saved") setTimeout(function () { waitForRestart(note); }, 2500);
     }).catch(function () {
@@ -121,6 +194,8 @@
       note.textContent = "Could not reach CouchLink";
     });
   }
+  $("settings").addEventListener("input", markChanged);
+  $("settings").addEventListener("change", markChanged);
   $("settings").addEventListener("submit", function (e) {
     e.preventDefault();
     saveSettings($("saveNote"), $("save"));
@@ -132,10 +207,22 @@
   }
 
   // ---- what still has to be filled in, on a first setup
-  function drawTodo(problems) {
+  function drawTodo(problems, keys) {
     var list = $("todoList");
     list.textContent = "";
-    problems.forEach(function (p) { list.appendChild(el("li", {}, p)); });
+    problems.forEach(function (p, i) {
+      var tab = tabOfKey(keys[i]), li = el("li");
+      if (!tab) { li.textContent = p; list.appendChild(li); return; }
+      // Each item opens the tab where it is filled in, at its field
+      var b = el("button", { "class": "linkish todo-item", type: "button" }, p);
+      b.addEventListener("click", function () {
+        showTab(tab);
+        var input = $("f_" + keys[i]);
+        if (input) { input.scrollIntoView({ block: "center" }); input.focus(); }
+      });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
     $("todo").hidden = !problems.length;
   }
 
@@ -148,7 +235,7 @@
       note.textContent = "Looking";
       post("/admin/find-mac", { host: $("f_pc_host").value }).then(function (j) {
         note.textContent = j.message || "";
-        if (j.ok) $("f_pc_mac").value = j.mac;
+        if (j.ok) { $("f_pc_mac").value = j.mac; markChanged(); }
       });
     });
     row.appendChild(b);
@@ -174,15 +261,20 @@
   }
   function fieldValue(key) {
     var input = $("f_" + key);
-    return input ? plain(input.value) : "";
+    if (!input) return "";
+    return plain(input.type === "checkbox" ? input.checked : input.value);
   }
-  // Light up a field the finder changed, so it is easy to see before saving
+  // Light up every field that differs from the saved settings, and put a dot on its tab,
+  // so changes are easy to see before saving
   function markChanged() {
-    FINDER_KEYS.forEach(function (key) {
-      var input = $("f_" + key);
-      if (input) input.classList.toggle("changed", fieldValue(key) !== savedValue(key));
+    var changed = fields.map(function (f) { return f.key; })
+      .filter(function (key) { return fieldValue(key) !== savedValue(key); });
+    fields.forEach(function (f) {
+      var input = $("f_" + f.key);
+      if (input) input.classList.toggle("changed", changed.indexOf(f.key) >= 0);
     });
-    $("saveInputs").hidden = !FINDER_KEYS.some(function (key) { return fieldValue(key) !== savedValue(key); });
+    $("saveInputs").hidden = !changed.some(function (key) { return FINDER_KEYS.indexOf(key) >= 0; });
+    markTabs("has-changes", changed);
   }
   function setField(key, value) {
     var input = $("f_" + key);
@@ -235,7 +327,7 @@
           setField("pc_sleep_switch_to", d.address);
           drawTiles();
           $("finderNote").textContent = "When the PC goes to sleep by itself, the TV switches to " + d.address +
-            " (" + name + "). Save these inputs to use it";
+            " (" + name + "). It is on the Behavior tab. Save these inputs to use it";
         });
         t.appendChild(b);
         list.appendChild(t);
@@ -348,8 +440,8 @@
   });
 
   $("checkSsh").addEventListener("click", function () {
-    $("saveNote").textContent = "Checking";
-    post("/admin/check-ssh").then(function (j) { $("saveNote").textContent = j.message || ""; });
+    $("sshNote").textContent = "Checking";
+    post("/admin/check-ssh").then(function (j) { $("sshNote").textContent = j.message || ""; });
   });
 
   // ---- API keys

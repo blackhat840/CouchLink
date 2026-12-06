@@ -16,8 +16,8 @@ CouchLink finds them for you. Turn the TV on, and plug in and turn on the PC.
 
 ### On the settings page
 
-Open the [settings page](status-page-and-logs.md#settings-page) and use **Find
-the HDMI inputs**:
+Open the [settings page](status-page-and-logs.md#settings-page), go to the
+**TV and inputs** tab, and use **Find the HDMI inputs**:
 
 1. Choose how the PC is plugged in: into the TV, into the TV with a soundbar or
    AV receiver on the ARC port, or into a soundbar or AV receiver.
@@ -30,9 +30,11 @@ the HDMI inputs**:
    minute, your TV or soundbar may not announce the switch. Type the PC's input
    into the field instead.
 4. To have the TV switch to another device when the PC goes to sleep, such as
-   a streaming box, press **Use when the PC sleeps** on its tile.
-5. Press **Save these inputs**. It appears when something changed, and fields
-   that changed are lit in the form below. CouchLink restarts to use them.
+   a streaming box, press **Use when the PC sleeps** on its tile. This sets the
+   input on the **Behavior** tab.
+5. Press **Save these inputs**. It appears when something changed. Fields
+   that changed are lit, and a tab with changes gets an amber dot. CouchLink
+   restarts to use them.
 
 ![Find the HDMI inputs after a scan and a switch to the PC. The PC is on TV input 2, the Pi on input 4, the soundbar on input 1, and the streamer, on the soundbar's input 1, is used when the PC sleeps.](setup-hdmi-inputs.png)
 
@@ -50,9 +52,14 @@ from `11:00` to `14:00`. The Pi and the soundbar didn't move:
 
 ![The finder after moving cables. The PC tile says changed from 12:00, the streamer tile is used when the PC sleeps and says changed from 11:00, and the Pi and the soundbar say same as now.](setup-hdmi-moved.png)
 
-The fields it changed are lit in the settings below:
+The fields it changed are lit below the finder:
 
-![The PC's input, 13:00, and the input to switch to, 14:00, lit in the settings, with the Pi's and the soundbar's inputs unchanged](setup-hdmi-lit-fields.png)
+![The PC's input, 13:00, lit in the settings, with the Pi's and the soundbar's inputs unchanged](setup-hdmi-lit-fields.png)
+
+The input for when the PC sleeps is on the **Behavior** tab. Both tabs get an
+amber dot, and the input to switch to, 14:00, is lit there:
+
+![The tabs, with dots on TV and inputs and on Behavior, and the input to switch to lit on the Behavior tab](setup-tabs-changed.png)
 
 Press **Save these inputs** to use them. If every tile says "Same as now",
 nothing moved, and there is no button to press.

@@ -186,6 +186,11 @@ class BrowserSetupTests(unittest.TestCase):
         status, body = self.request("/admin/api/state")                    # and logged in
         self.assertEqual(status, 200)
         self.assertIn("The PC's HDMI input", body["todo"])
+        # each item names its setting, so the page can open the tab it is on
+        self.assertEqual(len(body["todo_keys"]), len(body["todo"]))
+        self.assertEqual(body["todo"][body["todo_keys"].index("pc_addresses")], "The PC's HDMI input")
+        keys = {key for _, key, *_ in admin.FIELDS}
+        self.assertLessEqual(set(body["todo_keys"]), keys)
         self.assertTrue(body["cec"])
         status, body = self.request("/admin/setup", {"code": self.code, "password": "another one"})
         self.assertEqual(status, 409)                                      # only once

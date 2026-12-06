@@ -29,7 +29,7 @@ Common problems, what to check, and the known limitations.
 | A script gets `Wrong API key` after you generated a new one | Generating a key with the same name replaces it. Update the key in the script, or give each script its own key. |
 | You forgot the settings page's password | Set a new one with `sudo couchlink --admin-password`. |
 | The settings page asks for a setup code you don't have | See it with `sudo couchlink --setup-code`, or set the password with `sudo couchlink --admin-password`. |
-| The status page always goes to the settings page | The settings aren't complete yet. The settings page lists what's missing under "Almost there". |
+| The status page always goes to the settings page | The settings aren't complete yet. The settings page lists what's missing under "Almost there". Each item opens the tab where you fill it in. |
 | Look it up doesn't find the PC's MAC address | The PC has to be on and on the same network as the Pi. Check the IP address. |
 | After saving settings, the page waits | CouchLink restarts to use them, which takes a few seconds, longer on a Pi Zero. If it doesn't come back, check `sudo journalctl -u couchlink.service -n 50`. A wrong value isn't saved, so a restart doesn't fail because of one. |
 | The API answers `locked_out` | 5 wrong keys came from that address within a minute. Wait a minute. |

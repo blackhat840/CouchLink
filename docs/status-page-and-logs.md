@@ -63,27 +63,30 @@ In a dry run, the buttons only log what they would do.
 ## Settings page
 
 The settings page, at `http://<pi>:8080/admin` or the Settings link on the
-status page, changes CouchLink from a browser:
+status page, changes CouchLink from a browser. It has five tabs:
 
-- **Settings:** the PC's address, the HDMI inputs, what happens when the PC
-  wakes or sleeps by itself, the status page's buttons and a few timings.
-  Saving checks the values first and saves nothing if one is wrong. It keeps
-  the comments in the config file, keeps the previous version as
-  `config.toml.bak`, and restarts CouchLink to use them. Other settings are
-  in the config file.
-- **API keys:** generate a key with a name, such as `home-assistant`, and
-  revoke one without touching the others. Changes work straight away.
-- **Finding the HDMI inputs:** scans the bus and listens while you switch to
-  the PC, then fills in the inputs and says which changed. It can also pick
-  the input the TV switches to when the PC sleeps, such as a streaming box.
-  Save these inputs saves them from there. See
-  [Finding your CEC addresses](configuration.md#on-the-settings-page).
-- **The PC's MAC address:** **Look it up** reads it from the Pi's network
-  table. The PC has to be on.
-- **Check SSH to the PC:** says whether the Pi can log in to the PC to put it to
-  sleep, and what to do if it can't.
-- **Password:** change the page's password. Other devices that are logged in
-  have to log in again.
+| Tab | What it has |
+|---|---|
+| **The PC** | The PC's name, IP address, MAC address and SSH user. **Look it up** reads the MAC address from the Pi's network table. The PC has to be on. **Check SSH to the PC** says whether the Pi can log in to the PC to put it to sleep, and what to do if it can't. |
+| **TV and inputs** | Whether a TV is plugged into the Pi, and the HDMI inputs. **Find the HDMI inputs** scans the bus and listens while you switch to the PC, then fills in the inputs and says which changed. It can also pick the input the TV switches to when the PC sleeps, such as a streaming box. See [Finding your CEC addresses](configuration.md#on-the-settings-page). |
+| **Behavior** | What happens when the PC wakes or sleeps by itself, the status page's buttons, a few timings, and logging raw CEC traffic. |
+| **API keys** | Generate a key with a name, such as `home-assistant`, and revoke one without touching the others. Changes work straight away. |
+| **Password** | Change the page's password. Other devices that are logged in have to log in again. |
+
+**Save and restart** stays at the bottom of the screen on the first three tabs
+and saves the settings on all three. Fields you changed are lit, and their tab
+gets an amber dot, until you save:
+
+![The tabs, with dots on TV and inputs and on Behavior, and the input to switch to when the PC sleeps lit on the Behavior tab](setup-tabs-changed.png)
+
+Saving checks the values first and saves nothing if one is wrong. The problems
+are listed above the Save button, and their tab gets a red dot. Saving keeps
+the comments in the config file, keeps the previous version as
+`config.toml.bak`, and restarts CouchLink to use the new settings. Other
+settings are in the config file.
+
+The page opens on the tab you used last. A link can open a tab, such as
+`http://<pi>:8080/admin#tv` for TV and inputs.
 
 ### The first visit
 

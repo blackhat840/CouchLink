@@ -36,7 +36,7 @@
         drawKeys(j.keys);
         drawTodo(j.todo || []);
         piLogical = j.pi_logical_address;
-        $("finder").hidden = !j.cec;
+        drawFinder(!!j.cec);
         show("panels");
       })
       .catch(function () { message("Could not reach CouchLink. Check that the Pi is on."); });
@@ -98,31 +98,37 @@
     });
     return out;
   }
-  $("settings").addEventListener("submit", function (e) {
-    e.preventDefault();
+  // Saves every setting on the page. The settings form and the finder's Save these
+  // inputs both use it, each with its own note and button.
+  function saveSettings(note, button) {
     var problems = $("problems");
     problems.hidden = true;
-    $("save").disabled = true;
-    $("saveNote").textContent = "Saving";
+    button.disabled = true;
+    note.textContent = "Saving";
     post("/admin/settings", { values: values() }).then(function (j) {
-      $("save").disabled = false;
-      $("saveNote").textContent = j.message || "";
+      button.disabled = false;
+      note.textContent = j.message || "";
       if (j.result === "login_needed") { show("login"); return; }
       if (j.problems && j.problems.length) {
         problems.textContent = "";
         j.problems.forEach(function (p) { problems.appendChild(el("li", {}, p)); });
         problems.hidden = false;
+        if (note !== $("saveNote")) note.textContent += ". See the list at the bottom of the settings";
       }
-      if (j.result === "saved") setTimeout(waitForRestart, 2500);
+      if (j.result === "saved") setTimeout(function () { waitForRestart(note); }, 2500);
     }).catch(function () {
-      $("save").disabled = false;
-      $("saveNote").textContent = "Could not reach CouchLink";
+      button.disabled = false;
+      note.textContent = "Could not reach CouchLink";
     });
+  }
+  $("settings").addEventListener("submit", function (e) {
+    e.preventDefault();
+    saveSettings($("saveNote"), $("save"));
   });
-  function waitForRestart() {
+  function waitForRestart(note) {
     fetch("/api", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(); $("saveNote").textContent = "Saved. CouchLink restarted with the new settings"; load(); })
-      .catch(function () { setTimeout(waitForRestart, 1500); });
+      .then(function (r) { if (!r.ok) throw new Error(); note.textContent = "Saved. CouchLink restarted with the new settings"; load(); })
+      .catch(function () { setTimeout(function () { waitForRestart(note); }, 1500); });
   }
 
   // ---- what still has to be filled in, on a first setup
@@ -151,20 +157,103 @@
   }
 
   // ---- finding the HDMI inputs: scan the bus, then listen for the switch to the PC
+  // Inputs are shown as the config writes them, such as 12:00, with the name the status
+  // page uses, such as HDMI 1.2. Each tile says whether the input differs from the saved one.
   var piLogical = 1, found = null, listening = false;
+  var FINDER_KEYS = ["pc_addresses", "pi_address", "soundbar_address", "pc_sleep_switch_to", "on_pc_sleep"];
+  var NO_TV_NOTE = "Turn on \"A TV is plugged into the Pi\" below and save, to find the inputs";
+
+  function hdmiName(addr) {
+    var digits = String(addr || "").replace(":", "").replace(/0+$/, "");
+    return digits ? "HDMI " + digits.split("").join(".") : "The TV itself";
+  }
+  function plain(value) { return String(value === null || value === undefined ? "" : value).trim().toLowerCase(); }
+  function savedValue(key) {
+    var f = fields.filter(function (x) { return x.key === key; })[0];
+    return f ? plain(f.value) : "";
+  }
+  function fieldValue(key) {
+    var input = $("f_" + key);
+    return input ? plain(input.value) : "";
+  }
+  // Light up a field the finder changed, so it is easy to see before saving
+  function markChanged() {
+    FINDER_KEYS.forEach(function (key) {
+      var input = $("f_" + key);
+      if (input) input.classList.toggle("changed", fieldValue(key) !== savedValue(key));
+    });
+    $("saveInputs").hidden = !FINDER_KEYS.some(function (key) { return fieldValue(key) !== savedValue(key); });
+  }
   function setField(key, value) {
     var input = $("f_" + key);
     if (input) input.value = value;
+    markChanged();
   }
+  // "Same as now", "Changed from 13:00" or "Not set before", for the tile of a filled-in input
+  function compared(key, addr) {
+    var before = savedValue(key);
+    if (before === plain(addr)) return "Same as now";
+    return before ? "Changed from " + before : "Not set before";
+  }
+
   // One tile per device, like the status page's. A lit tile is one CouchLink will use.
-  function tile(label, value, hint, color) {
+  function tile(label, addr, hint, color) {
     var t = el("div", { "class": "panel tile" });
     if (color) t.style.setProperty("--tile-accent", color);
     t.appendChild(el("div", { "class": "label" }, label));
-    t.appendChild(el("div", { "class": "value" }, value));
-    t.appendChild(el("div", { "class": "hint" }, hint || "-"));
+    t.appendChild(el("div", { "class": "value" }, addr));
+    t.appendChild(el("div", { "class": "hint" }, hint));
     return t;
   }
+  function drawTiles() {
+    var list = $("devices");
+    list.textContent = "";
+    if (!found) { list.hidden = true; return; }
+    var sleepTo = fieldValue("on_pc_sleep") === "switch" ? fieldValue("pc_sleep_switch_to") : "";
+    if (found.pc) {
+      list.appendChild(tile("The PC", found.pc, hdmiName(found.pc) + ". " + compared("pc_addresses", found.pc),
+                            "var(--green)"));
+    }
+    found.devices.forEach(function (d) {
+      var name = hdmiName(d.address);
+      if (d === found.pi) {
+        list.appendChild(tile("This Pi", d.address, name + ". " + compared("pi_address", d.address), "var(--cyan)"));
+      } else if (d === found.bar) {
+        list.appendChild(tile("Soundbar", d.address, name + ". " + compared("soundbar_address", d.address),
+                              "var(--violet)"));
+      } else if (d.address === "00:00") {
+        list.appendChild(tile(d.osd || d.name, d.address, name + ". Not used"));
+      } else if (d.address === sleepTo) {
+        list.appendChild(tile(d.osd || d.name, d.address, name + ". The TV switches here when the PC sleeps",
+                              "var(--amber)"));
+      } else {
+        // Another device, such as a streaming box: offer it as the input for when the PC sleeps
+        var t = tile(d.osd || d.name, d.address, name + ". Not used");
+        var b = el("button", { "class": "btn", type: "button" }, "Use when the PC sleeps");
+        b.addEventListener("click", function () {
+          setField("on_pc_sleep", "switch");
+          setField("pc_sleep_switch_to", d.address);
+          drawTiles();
+          $("finderNote").textContent = "When the PC goes to sleep by itself, the TV switches to " + d.address +
+            " (" + name + "). Save these inputs to use it";
+        });
+        t.appendChild(b);
+        list.appendChild(t);
+      }
+    });
+    list.hidden = false;
+    markChanged();
+  }
+  // Called after the settings are drawn: show the finder, or why it can't work
+  function drawFinder(cec) {
+    $("finder").hidden = false;
+    ["layout", "scan"].forEach(function (id) { $(id).disabled = !cec; });
+    $("listen").disabled = !cec || !found || listening;
+    if (!cec) $("finderNote").textContent = NO_TV_NOTE;
+    else if ($("finderNote").textContent === NO_TV_NOTE) $("finderNote").textContent = "";
+    drawTiles();
+  }
+
   function busy(on) { $("finderOrb").classList.toggle("busy", on); }
   // The wording follows how the PC is plugged in: the PC's input is on the TV, or on a
   // soundbar or receiver, so that is what to switch, and what may not announce it.
@@ -179,7 +268,7 @@
              example: "such as 20:00 for TV input 2" };
   }
   $("scan").addEventListener("click", function () {
-    var note = $("finderNote"), list = $("devices");
+    var note = $("finderNote");
     $("scan").disabled = true;
     $("listen").disabled = true;
     busy(true);
@@ -191,17 +280,12 @@
       var layout = $("layout").value;
       var pi = j.devices.filter(function (d) { return d.logical === piLogical; })[0];
       var bar = layout === "tv" ? null : j.devices.filter(function (d) { return d.logical === 5; })[0];
-      found = { known: j.devices.map(function (d) { return d.address; }), pi: pi, bar: bar };
-      list.textContent = "";
-      j.devices.forEach(function (d) {
-        var label = d === pi ? "This Pi" : d === bar ? "Soundbar" : (d.osd || d.name);
-        var color = d === pi ? "var(--cyan)" : d === bar ? "var(--violet)" : "";
-        list.appendChild(tile(label, d.dotted, color ? "Filled in below" : "Not used", color));
-      });
-      list.hidden = false;
+      found = { devices: j.devices, known: j.devices.map(function (d) { return d.address; }), pi: pi, bar: bar,
+                pc: null };
       $("f_use_tv").checked = true;
       if (pi) setField("pi_address", pi.address);
       setField("soundbar_address", bar ? bar.address : "");
+      drawTiles();
       note.textContent = (pi ? "Found the Pi" : "The Pi didn't answer, so type its input below") +
         (layout === "tv" ? "" : bar ? " and the soundbar" : ". The soundbar didn't answer, so type its input below") +
         ". Now press Listen for the PC, then " + switchWords().how;
@@ -212,10 +296,10 @@
     if (listening || !found) return;
     var note = $("finderNote"), end = Date.now() + 60000;
     var skip = found.known.concat(["00:00"]);
+    var words = switchWords();
     listening = true;
     $("listen").disabled = true;
     busy(true);
-    var words = switchWords();
     note.textContent = "Listening for a minute. Now " + words.how + ". If it is already on the PC, " +
       "switch away and back";
     post("/admin/cec/heard").then(function (start) {
@@ -226,12 +310,12 @@
             listening = false;
             $("listen").disabled = false;
             busy(false);
-            var t = tile("The PC", pc.dotted, "Filled in below", "var(--green)");
-            t.id = "pcTile";
-            if ($("pcTile")) $("pcTile").remove();
-            $("devices").insertBefore(t, $("devices").firstChild);
+            found.pc = pc.address;
             setField("pc_addresses", pc.address);
-            note.textContent = "The PC is on " + pc.dotted + ". Check the inputs below, then save";
+            drawTiles();
+            note.textContent = "The PC is on " + pc.address + " (" + hdmiName(pc.address) + "). " +
+              ($("saveInputs").hidden ? "These are the inputs CouchLink already uses"
+                                      : "Check the lit fields below, then press Save these inputs");
             return;
           }
           if (Date.now() > end) {
@@ -248,6 +332,7 @@
       poll();
     });
   });
+  $("saveInputs").addEventListener("click", function () { saveSettings($("finderNote"), $("saveInputs")); });
 
   // ---- the first visit: setup code and a password
   $("setupForm").addEventListener("submit", function (e) {

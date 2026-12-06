@@ -7,9 +7,10 @@ there if you want them.
 ## Finding your CEC addresses
 
 Every HDMI device has a physical address that describes where it is plugged
-in. A device on TV input 2 is `2.0.0.0`. A device on input 1 of a soundbar
-that is itself on TV input 1 is `1.1.0.0`. CouchLink accepts either `1.1.0.0` or
-the short form `11:00`.
+in. A device on TV input 2 is `20:00`. A device on input 1 of a soundbar that
+is itself on TV input 1 is `11:00`. The settings page and the config use this
+short form. `cec-client` and the HDMI standard write the same address as
+`1.1.0.0`, and CouchLink accepts either.
 
 CouchLink finds them for you. Turn the TV on, and plug in and turn on the PC.
 
@@ -20,7 +21,7 @@ the HDMI inputs**:
 
 1. Choose how the PC is plugged in: into the TV, into the TV with a soundbar or
    AV receiver on the ARC port, or into a soundbar or AV receiver.
-2. Press **Scan for devices**. Every device that speaks CEC is listed, and the
+2. Press **Scan for devices**. Every device that speaks CEC gets a tile, and the
    Pi's input and the soundbar's are filled in.
 3. Press **Listen for the PC**, then switch to the PC with the remote. If the
    PC is plugged into a soundbar or receiver, switch the soundbar or receiver
@@ -28,13 +29,21 @@ the HDMI inputs**:
    speak CEC, so this is how its input is found. If nothing is heard within a
    minute, your TV or soundbar may not announce the switch. Type the PC's input
    into the field instead.
-4. Check the inputs in the form, then press **Save and restart**.
+4. To have the TV switch to another device when the PC goes to sleep, such as
+   a streaming box, press **Use when the PC sleeps** on its tile.
+5. Press **Save these inputs**. It appears when something changed, and fields
+   that changed are lit in the form below. CouchLink restarts to use them.
 
-![Find the HDMI inputs after a scan and a switch to the PC. The PC is on TV input 2, the Pi on input 4 and the soundbar on input 1.](setup-hdmi-inputs.png)
+![Find the HDMI inputs after a scan and a switch to the PC. The PC is on TV input 2, the Pi on input 4, the soundbar on input 1, and the streamer, on the soundbar's input 1, is used when the PC sleeps.](setup-hdmi-inputs.png)
 
-The lit tiles are the inputs CouchLink will use: the PC in green, the Pi in
-cyan and the soundbar in violet. The others are the other devices on the
-bus, which CouchLink doesn't need.
+Each tile shows the input and the name the status page uses, such as `20:00`
+and HDMI 2, and whether it is the same as the saved setting or changed. The
+lit tiles are the inputs CouchLink will use: the PC in green, the Pi in cyan,
+the soundbar in violet and the input for when the PC sleeps in amber. The
+others are devices CouchLink doesn't need.
+
+After moving cables, run it again the same way. Tiles that say "Same as now"
+need nothing.
 
 CouchLink keeps running while it does this. It uses the same connection to
 the TV.

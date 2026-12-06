@@ -162,6 +162,54 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("v2.0", out)
         self.assertNotIn("v2.4", out)
 
+    def test_list_releases_marks_betas(self):
+        self.releases.insert(0, {"tag_name": "v2.3.5-beta.1", "name": "CouchLink 2.3.5 beta 1",
+                                 "published_at": "2026-11-05T00:00:00Z", "prerelease": True})
+        code, out = self.install("--list-releases")
+        self.assertEqual(code, 0, out)
+        line = next(l for l in out.splitlines() if "v2.3.5-beta.1" in l)
+        self.assertIn("pre-release", line)
+
+    def compare(self, a, b):
+        """The installer's own version comparison: 1 if a is newer, -1 if older, 0 if the same."""
+        with open(os.path.join(HERE, "install.sh")) as f:
+            text = f.read()
+        tool = text.split("<<'PYREL'\n", 1)[1].split("\nPYREL\n", 1)[0]
+        path = os.path.join(self.tmp, "release_tool.py")
+        with open(path, "w") as f:
+            f.write(tool)
+        r = subprocess.run([sys.executable, path, "cmp", a, b], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return int(r.stdout)
+
+    def test_version_order(self):
+        order = ["2.5", "2.5.1", "2.7", "v2.7.5-alpha", "2.7.5-beta", "2.7.5-beta.1", "v2.7.5-beta.2",
+                 "2.7.5-beta.10", "2.7.5-rc.1", "2.7.5", "2.7.10", "2.8-beta.1", "v2.8", "3.0"]
+        for older, newer in zip(order, order[1:]):
+            self.assertEqual(self.compare(newer, older), 1, f"{newer} should be newer than {older}")
+            self.assertEqual(self.compare(older, newer), -1, f"{older} should be older than {newer}")
+        self.assertEqual(self.compare("v2.7", "2.7.0"), 0)
+        self.assertEqual(self.compare("2.7.5-Beta.1", "2.7.5-beta.1"), 0)
+
+    def installed_as(self, version):
+        with open(os.path.join(self.root, "usr/local/bin/couchlink"), "w") as f:
+            f.write(f'VERSION = "{version}"\n')
+
+    def test_update_from_a_newer_beta_does_nothing(self):
+        self.installed_as("2.3.5-beta.1")           # the latest release is v2.3
+        code, out = self.install("--update")
+        self.assertEqual(code, 0, out)
+        self.assertIn("2.3.5-beta.1 is newer than the latest release (v2.3)", out)
+        self.assertIn("--release v2.3", out)
+        self.assertIsNone(self.stub_ran())
+
+    def test_update_from_a_beta_to_its_release(self):
+        self.installed_as("2.3-beta.2")
+        code, out = self.install("--update")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("older than the installed", out)
+        self.assertEqual(self.stub_ran(), "ran v2.3 --update")
+
     def test_unsafe_archive_rejected(self):
         self.archives["v2.3"] = release_archive("v2.3", {"install.sh": STUB_INSTALLER,
                                                          "../../evil.sh": "boom"})

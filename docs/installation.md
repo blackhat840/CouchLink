@@ -257,6 +257,27 @@ what a new version added:
 diff /etc/couchlink/config.toml /etc/couchlink/config.example.toml
 ```
 
+### Trying a beta
+
+New features sometimes come out as a beta first, such as `v2.7.5-beta.1`. A
+beta is published on GitHub as a pre-release, and `--list-releases` marks it
+"pre-release". `--update` never installs a beta, so you only get one if you ask
+for it:
+
+```bash
+bash install.sh --list-releases
+sudo bash install.sh --release v2.7.5-beta.1
+```
+
+Your settings are kept, as with any update. While you run a beta, `--update`
+says there is nothing newer until a release comes out that is newer than the
+beta. `2.7.5` counts as newer than `2.7.5-beta.1`, so once it is released,
+`--update` moves you to it.
+
+To go back to the latest release, install it by name, such as
+`sudo bash install.sh --release v2.7`. It asks you to confirm, since it is older
+than the beta.
+
 ## What gets installed
 
 | Path | What it is |

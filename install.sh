@@ -140,7 +140,15 @@ def get(url):
 
 
 def version_key(v):
-    return [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"[.-]", v.lstrip("vV"))]
+    """Sort key for versions: 2.7 < 2.7.5-beta.1 < 2.7.5-beta.2 < 2.7.5 < 2.7.10 < 2.8.
+    A pre-release, the part after "-", comes before the release it leads up to."""
+    release, _, pre = v.strip().lstrip("vV").partition("-")
+    numbers = [int(x) if x.isdigit() else 0 for x in release.split(".")]
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers.pop()                       # 2.7.0 is 2.7
+    if not pre:
+        return (numbers, 1, [])
+    return (numbers, 0, [(0, int(x), "") if x.isdigit() else (1, 0, x.lower()) for x in re.split(r"[.-]", pre)])
 
 
 cmd, args = sys.argv[1], sys.argv[2:]
@@ -257,6 +265,12 @@ if [ "$REMOTE" = 1 ]; then
     [ "$INSTALLED" = 0 ] || CMP="$(release_tool cmp "$RELEASE" "${OLD_VER:-0}")"
     if [ "$CMP" = 0 ] && [ "$LATEST" = 1 ]; then
         say "CouchLink ${OLD_VER} is already the latest release ($RELEASE). Nothing to do."
+        exit 0
+    fi
+    if [ "$CMP" = -1 ] && [ "$LATEST" = 1 ]; then
+        # A beta newer than the latest release. --update only installs releases, never betas.
+        say "CouchLink ${OLD_VER} is newer than the latest release ($RELEASE). Nothing to do."
+        echo "To go back to $RELEASE anyway: sudo bash $0 --release $RELEASE"
         exit 0
     fi
     if [ "$CMP" = -1 ]; then

@@ -37,3 +37,10 @@ assistants alike.
 - Work on a branch and open a pull request.
 - Nothing is merged into `main` without the maintainer's approval.
 - Release notes are shown to the maintainer before a release is published.
+- Versions look like `2.7`, `2.7.5` or, for a beta, `2.7.5-beta.1`. A beta comes
+  before its release: `2.7` < `2.7.5-beta.1` < `2.7.5-beta.2` < `2.7.5`.
+- Set `VERSION` in `couchlink/__init__.py` to the new version and merge that
+  before tagging the release. The tag is the version with a `v` in front, such
+  as `v2.7.5-beta.1`. The installer warns when the two don't match.
+- Publish a beta as a pre-release on GitHub, so `install.sh --update` doesn't
+  offer it to everyone.

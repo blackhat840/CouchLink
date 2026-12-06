@@ -73,8 +73,10 @@ status page, changes CouchLink from a browser:
   in the config file.
 - **API keys:** generate a key with a name, such as `home-assistant`, and
   revoke one without touching the others. Changes work straight away.
-- **Finding the HDMI inputs:** scans the bus and listens while you switch the
-  TV to the PC, then fills in the inputs. See
+- **Finding the HDMI inputs:** scans the bus and listens while you switch to
+  the PC, then fills in the inputs and says which changed. It can also pick
+  the input the TV switches to when the PC sleeps, such as a streaming box.
+  Save these inputs saves them from there. See
   [Finding your CEC addresses](configuration.md#on-the-settings-page).
 - **The PC's MAC address:** **Look it up** reads it from the Pi's network
   table. The PC has to be on.

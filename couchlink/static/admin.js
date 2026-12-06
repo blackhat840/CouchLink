@@ -224,8 +224,8 @@
       } else if (d.address === "00:00") {
         list.appendChild(tile(d.osd || d.name, d.address, name + ". Not used"));
       } else if (d.address === sleepTo) {
-        list.appendChild(tile(d.osd || d.name, d.address, name + ". The TV switches here when the PC sleeps",
-                              "var(--amber)"));
+        list.appendChild(tile(d.osd || d.name, d.address, name + ". For when the PC sleeps. " +
+                              compared("pc_sleep_switch_to", d.address), "var(--amber)"));
       } else {
         // Another device, such as a streaming box: offer it as the input for when the PC sleeps
         var t = tile(d.osd || d.name, d.address, name + ". Not used");

@@ -42,8 +42,20 @@ lit tiles are the inputs CouchLink will use: the PC in green, the Pi in cyan,
 the soundbar in violet and the input for when the PC sleeps in amber. The
 others are devices CouchLink doesn't need.
 
-After moving cables, run it again the same way. Tiles that say "Same as now"
-need nothing.
+### After moving cables
+
+Run the finder again the same way. Each tile compares what it found with the
+saved setting. Here the PC moved from `12:00` to `13:00`, and the streamer
+from `11:00` to `14:00`. The Pi and the soundbar didn't move:
+
+![The finder after moving cables. The PC tile says changed from 12:00, the streamer tile is used when the PC sleeps and says changed from 11:00, and the Pi and the soundbar say same as now.](setup-hdmi-moved.png)
+
+The fields it changed are lit in the settings below:
+
+![The PC's input, 13:00, and the input to switch to, 14:00, lit in the settings, with the Pi's and the soundbar's inputs unchanged](setup-hdmi-lit-fields.png)
+
+Press **Save these inputs** to use them. If every tile says "Same as now",
+nothing moved, and there is no button to press.
 
 CouchLink keeps running while it does this. It uses the same connection to
 the TV.
@@ -104,7 +116,7 @@ that names an address, such as:
 ```
 
 Here the soundbar (logical address `5`) reports that its active input is now
-`1.2.0.0`. That is the PC.
+`12:00`, which `cec-client` would write as `1.2.0.0`. That is the PC.
 
 Stop `couchlink.service` before running either command. Only one program can
 use the CEC adapter at a time.

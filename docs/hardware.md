@@ -25,11 +25,11 @@ CEC bus.
 
 | Device | Model | CEC address |
 |---|---|---|
-| TV | Vizio P759-G1 | `0.0.0.0` |
-| Soundbar | Vizio Elevate P514a-H6, on the TV's ARC port | `1.0.0.0` |
-| Streamer | Google TV Streamer, on soundbar input 1 | `1.1.0.0` |
-| PC | SteamOS 3 on a Gigabyte X870I Aorus Pro Ice, on soundbar input 2 | `1.2.0.0` (not a CEC device) |
-| Raspberry Pi | Pi Zero W, Raspberry Pi OS Lite 32-bit, on TV input 4 | `4.0.0.0` |
+| TV | Vizio P759-G1 | `00:00` |
+| Soundbar | Vizio Elevate P514a-H6, on the TV's ARC port | `10:00` |
+| Streamer | Google TV Streamer, on soundbar input 1 | `11:00` |
+| PC | SteamOS 3 on a Gigabyte X870I Aorus Pro Ice, on soundbar input 2 | `12:00` (not a CEC device) |
+| Raspberry Pi | Pi Zero W, Raspberry Pi OS Lite 32-bit, on TV input 4 | `40:00` |
 
 What this setup does on the bus:
 

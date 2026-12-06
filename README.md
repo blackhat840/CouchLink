@@ -61,7 +61,8 @@ Then:
    `http://192.168.1.20:8080/admin`, on your phone or computer. Enter the setup
    code it printed and choose a password.
 2. Fill in the PC's address, and with the TV on, let **Find the HDMI inputs**
-   find the PC, the Pi and any soundbar. Save, and CouchLink starts working.
+   find the PC, the Pi, any soundbar and the input to switch to when the PC
+   sleeps. Save, and CouchLink starts working.
 3. Set up the PC so the Pi can wake it and put it to sleep. See
    [Preparing the PC](docs/preparing-the-pc.md).
 4. Give the Pi an SSH key the PC trusts: `sudo bash install.sh --setup-ssh`.

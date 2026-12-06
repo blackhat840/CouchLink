@@ -10,7 +10,8 @@ Common problems, what to check, and the known limitations.
 | `Unknown setting` errors | The installed version is older than your config, or the setting has a typo. Run the installer with `--update`, or run `sudo couchlink --migrate-config` to fix typos and old settings. |
 | `scan` shows no devices, or `--setup-cec` says no CEC devices answered | CEC is off in the TV's settings, or the Pi was not connected to the TV at boot. Reboot with the TV connected. |
 | Finding the HDMI inputs doesn't hear the switch to the PC | Your TV may not announce input changes. Type the PC's input into the field, or the input number when `--setup-cec` asks. If the PC is already on screen, switch away first, then back. |
-| The settings page has no Find the HDMI inputs panel | CouchLink isn't using the CEC adapter. Turn on "A TV is plugged into the Pi", save, and look again once it has restarted. Also check that `cec-client` is installed. |
+| Find the HDMI inputs' buttons are greyed out | CouchLink isn't using the CEC adapter, and the panel says so. Turn on "A TV is plugged into the Pi", save, and look again once it has restarted. Also check that `cec-client` is installed. |
+| The finder filled in the inputs but nothing seems to change | It found the inputs you already have. Each tile says "Same as now" when an input matches the saved one, and Save these inputs only appears when something changed. |
 | No input changes are logged | Turn on `raw_debug` and look at what your TV sends when you switch. Make sure `watch_routing_messages` is on. |
 | The PC never wakes | Test with `wakeonlan <mac>` from the Pi. Check the BIOS and OS wake settings. Try a subnet `wol_broadcast`. |
 | `SSH ended with 255`, then `Confirmed: the PC went to sleep` | Normal. The connection drops as the PC suspends. |

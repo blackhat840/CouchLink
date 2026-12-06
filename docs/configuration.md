@@ -22,10 +22,12 @@ the HDMI inputs**:
    AV receiver on the ARC port, or into a soundbar or AV receiver.
 2. Press **Scan for devices**. Every device that speaks CEC is listed, and the
    Pi's input and the soundbar's are filled in.
-3. Press **Listen for the PC**, then switch the TV to the PC with the remote.
-   The PC usually doesn't speak CEC, so this is how its input is found. If
-   nothing is heard within a minute, your TV may not announce the switch. Type
-   the PC's input into the field instead.
+3. Press **Listen for the PC**, then switch to the PC with the remote. If the
+   PC is plugged into a soundbar or receiver, switch the soundbar or receiver
+   to it. Otherwise switch the TV. The page says which. The PC usually doesn't
+   speak CEC, so this is how its input is found. If nothing is heard within a
+   minute, your TV or soundbar may not announce the switch. Type the PC's input
+   into the field instead.
 4. Check the inputs in the form, then press **Save and restart**.
 
 ![Find the HDMI inputs after a scan and a switch to the PC. The PC is on TV input 2, the Pi on input 4 and the soundbar on input 1.](setup-hdmi-inputs.png)

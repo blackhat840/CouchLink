@@ -79,7 +79,8 @@ Wired Ethernet is the most reliable way to wake the PC. See
 
    - With a TV, use **Find the HDMI inputs**. Turn the TV on, choose how the PC
      is plugged in, press **Scan for devices**, then press **Listen for the PC**
-     and switch the TV to the PC. See
+     and switch to the PC: the TV, or the soundbar or receiver if the PC is
+     plugged into one. See
      [Finding your CEC addresses](configuration.md#finding-your-cec-addresses).
      Without a TV, turn off "A TV is plugged into the Pi" instead.
 

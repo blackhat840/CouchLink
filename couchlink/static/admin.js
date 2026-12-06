@@ -166,6 +166,18 @@
     return t;
   }
   function busy(on) { $("finderOrb").classList.toggle("busy", on); }
+  // The wording follows how the PC is plugged in: the PC's input is on the TV, or on a
+  // soundbar or receiver, so that is what to switch, and what may not announce it.
+  function switchWords() {
+    if ($("layout").value === "bar") {
+      return { what: "the soundbar or receiver", devices: "soundbars and receivers",
+               how: "switch the soundbar or receiver to the PC with its remote. If the TV isn't on the " +
+                    "soundbar's input, switch the TV to it first",
+               example: "such as 12:00 for input 2 of a soundbar on TV input 1" };
+    }
+    return { what: "the TV", devices: "TVs", how: "switch the TV to the PC with its remote",
+             example: "such as 20:00 for TV input 2" };
+  }
   $("scan").addEventListener("click", function () {
     var note = $("finderNote"), list = $("devices");
     $("scan").disabled = true;
@@ -192,7 +204,7 @@
       setField("soundbar_address", bar ? bar.address : "");
       note.textContent = (pi ? "Found the Pi" : "The Pi didn't answer, so type its input below") +
         (layout === "tv" ? "" : bar ? " and the soundbar" : ". The soundbar didn't answer, so type its input below") +
-        ". Now press Listen for the PC, then switch the TV to the PC";
+        ". Now press Listen for the PC, then " + switchWords().how;
       $("listen").disabled = false;
     }).catch(function () { $("scan").disabled = false; busy(false); note.textContent = "Could not reach CouchLink"; });
   });
@@ -203,7 +215,9 @@
     listening = true;
     $("listen").disabled = true;
     busy(true);
-    note.textContent = "Listening for a minute. Switch the TV to the PC now. If it is already on the PC, switch away and back";
+    var words = switchWords();
+    note.textContent = "Listening for a minute. Now " + words.how + ". If it is already on the PC, " +
+      "switch away and back";
     post("/admin/cec/heard").then(function (start) {
       function poll() {
         post("/admin/cec/heard", { since: start.since }).then(function (j) {
@@ -224,8 +238,8 @@
             listening = false;
             $("listen").disabled = false;
             busy(false);
-            note.textContent = "Didn't hear the TV switch. Some TVs don't announce it. Type the PC's input below, " +
-              "such as 12:00 for input 2 of a soundbar on TV input 1";
+            note.textContent = "Didn't hear " + words.what + " switch. Some " + words.devices +
+              " don't announce it. Type the PC's input below, " + words.example;
             return;
           }
           setTimeout(poll, 1500);

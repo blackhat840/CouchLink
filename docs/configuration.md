@@ -32,9 +32,10 @@ Open the [settings page](status-page-and-logs.md#settings-page), go to the
 4. To have the TV switch to another device when the PC goes to sleep, such as
    a streaming box, press **Use when the PC sleeps** on its tile. This sets the
    input on the **Behavior** tab.
-5. Press **Save these inputs**. It appears when something changed. Fields
-   that changed are lit, and a tab with changes gets an amber dot. CouchLink
-   restarts to use them.
+5. Press **Save all changes and restart**. It appears when the finder changes an input
+   or its related sleep behavior. It saves pending edits on **The PC**, **TV and
+   inputs**, and **Behavior**, then restarts CouchLink. Tabs with edits get an
+   amber dot.
 
 ![Find the HDMI inputs after a scan and a switch to the PC. The PC is on TV input 2, the Pi on input 4, the soundbar on input 1, and the streamer, on the soundbar's input 1, is used when the PC sleeps.](setup-hdmi-inputs.png)
 
@@ -61,7 +62,7 @@ amber dot, and the input to switch to, 14:00, is lit there:
 
 ![The tabs, with dots on TV and inputs and on Behavior, and the input to switch to lit on the Behavior tab](setup-tabs-changed.png)
 
-Press **Save these inputs** to use them. If every tile says "Same as now",
+Press **Save all changes and restart** to use them. If every tile says "Same as now",
 nothing moved, and there is no button to press.
 
 CouchLink keeps running while it does this. It uses the same connection to

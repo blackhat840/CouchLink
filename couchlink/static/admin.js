@@ -170,8 +170,7 @@
     });
     return out;
   }
-  // Saves every setting on the page. The settings form and the finder's Save these
-  // inputs both use it, each with its own note and button.
+  // The settings form and the finder both save all general settings.
   function saveSettings(note, button) {
     var problems = $("problems");
     problems.hidden = true;
@@ -274,6 +273,7 @@
       if (input) input.classList.toggle("changed", changed.indexOf(f.key) >= 0);
     });
     $("saveInputs").hidden = !changed.some(function (key) { return FINDER_KEYS.indexOf(key) >= 0; });
+    $("finderSaveScope").hidden = $("saveInputs").hidden;
     markTabs("has-changes", changed);
   }
   function setField(key, value) {
@@ -327,7 +327,7 @@
           setField("pc_sleep_switch_to", d.address);
           drawTiles();
           $("finderNote").textContent = "When the PC goes to sleep by itself, the TV switches to " + d.address +
-            " (" + name + "). It is on the Behavior tab. Save these inputs to use it";
+            " (" + name + "). It is on the Behavior tab. Save all changes and restart to use it";
         });
         t.appendChild(b);
         list.appendChild(t);
@@ -407,7 +407,7 @@
             drawTiles();
             note.textContent = "The PC is on " + pc.address + " (" + hdmiName(pc.address) + "). " +
               ($("saveInputs").hidden ? "These are the inputs CouchLink already uses"
-                                      : "Check the lit fields below, then press Save these inputs");
+                                      : "Check the lit fields below, then press Save all changes and restart");
             return;
           }
           if (Date.now() > end) {

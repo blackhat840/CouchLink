@@ -121,9 +121,10 @@
           <div class="row">
             <button class="btn primary" type="button" id="scan">Scan for devices</button>
             <button class="btn" type="button" id="listen" disabled>Listen for the PC</button>
-            <button class="btn primary" type="button" id="saveInputs" hidden>Save these inputs</button>
+            <button class="btn primary" type="button" id="saveInputs" aria-describedby="finderSaveScope" hidden>Save all changes and restart</button>
             <span class="note" id="finderNote" role="status"></span>
           </div>
+          <p class="note" id="finderSaveScope" hidden>Saving applies edits on The PC, TV and inputs, and Behavior tabs before CouchLink restarts.</p>
           <div class="grid" id="devices" hidden></div>
           </div>
         </section>

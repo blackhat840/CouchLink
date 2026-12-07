@@ -145,7 +145,9 @@ class Admin:
                            "value": field_value(kind, settings.get(key)),
                            "options": options.get("options"), "blank": options.get("blank")})
         keys = sorted((settings.get("api_keys") or {}))
-        return 200, {"ok": True, "fields": fields, "keys": keys, "todo": todo(validate(settings)[1]),
+        problems = validate(settings)[1]
+        return 200, {"ok": True, "fields": fields, "keys": keys, "todo": todo(problems),
+                     "todo_keys": [p.split(" ", 1)[0] for p in problems],
                      "cec": self.cec_ready(), "pi_logical_address": settings.get("pi_logical_address", 1)}
 
     def cec_ready(self):

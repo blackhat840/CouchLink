@@ -77,80 +77,115 @@
       </div>
       <div>
       <h1 class="state">Almost there</h1>
-      <p>CouchLink needs these before it can start. The buttons below can find most of them for you.</p>
+      <p>CouchLink needs these before it can start. Each one opens the tab where you fill it in.</p>
       <ul id="todoList"></ul>
       </div>
     </section>
 
-    <section class="panel form-panel hero" id="finder" hidden>
-      <div class="orb" id="finderOrb">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h18v6l-3 3H6l-3-3z"/><path d="M7 11h10"/></svg>
-      </div>
-      <div>
-      <h1 class="state">Find the HDMI inputs</h1>
-      <p class="note">Turn on the TV and the PC first.</p>
-      <div class="stack">
-        <label for="layout">How is the PC plugged in?</label>
-        <select id="layout">
-          <option value="tv">Into the TV</option>
-          <option value="arc">Into the TV, with a soundbar or receiver on the TV's ARC port</option>
-          <option value="bar">Into a soundbar or receiver</option>
-        </select>
-      </div>
-      <div class="row">
-        <button class="btn primary" type="button" id="scan">Scan for devices</button>
-        <button class="btn" type="button" id="listen" disabled>Listen for the PC</button>
-        <button class="btn primary" type="button" id="saveInputs" hidden>Save these inputs</button>
-        <span class="note" id="finderNote" role="status"></span>
-      </div>
-      <div class="grid" id="devices" hidden></div>
-      </div>
-    </section>
+    <nav class="tabs page-tabs" role="tablist" aria-label="Settings">
+      <button class="tab" type="button" role="tab" id="tab-pc" data-tab="pc" aria-controls="panel-pc">The PC</button>
+      <button class="tab" type="button" role="tab" id="tab-tv" data-tab="tv" aria-controls="panel-tv">TV and inputs</button>
+      <button class="tab" type="button" role="tab" id="tab-behavior" data-tab="behavior" aria-controls="panel-behavior">Behavior</button>
+      <button class="tab" type="button" role="tab" id="tab-keys" data-tab="keys" aria-controls="panel-keys">API keys</button>
+      <button class="tab" type="button" role="tab" id="tab-password" data-tab="password" aria-controls="panel-password">Password</button>
+    </nav>
 
-    <section class="panel form-panel">
-      <h1>Settings</h1>
-      <p class="note">Saving restarts CouchLink. Settings that aren't here are in
-        <code>/etc/couchlink/config.toml</code>.</p>
-      <form id="settings" class="stack"></form>
+    <!-- One form for the settings in the first three tabs, so Save saves them all -->
+    <form id="settings" novalidate>
+      <div class="tabpanel" role="tabpanel" id="panel-pc" data-tab="pc" aria-labelledby="tab-pc">
+        <section class="panel form-panel">
+          <div class="stack" id="group-pc"></div>
+          <div class="row">
+            <button class="btn" type="button" id="checkSsh">Check SSH to the PC</button>
+            <span class="note" id="sshNote" role="status"></span>
+          </div>
+        </section>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-tv" data-tab="tv" aria-labelledby="tab-tv" hidden>
+        <section class="panel form-panel hero" id="finder" hidden>
+          <div class="orb" id="finderOrb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h18v6l-3 3H6l-3-3z"/><path d="M7 11h10"/></svg>
+          </div>
+          <div>
+          <h1 class="state">Find the HDMI inputs</h1>
+          <p class="note">Turn on the TV and the PC first.</p>
+          <div class="stack">
+            <label for="layout">How is the PC plugged in?</label>
+            <select id="layout">
+              <option value="tv">Into the TV</option>
+              <option value="arc">Into the TV, with a soundbar or receiver on the TV's ARC port</option>
+              <option value="bar">Into a soundbar or receiver</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="btn primary" type="button" id="scan">Scan for devices</button>
+            <button class="btn" type="button" id="listen" disabled>Listen for the PC</button>
+            <button class="btn primary" type="button" id="saveInputs" aria-describedby="finderSaveScope" hidden>Save all changes and restart</button>
+            <span class="note" id="finderNote" role="status"></span>
+          </div>
+          <p class="note" id="finderSaveScope" hidden>Saving applies edits on The PC, TV and inputs, and Behavior tabs before CouchLink restarts.</p>
+          <div class="grid" id="devices" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel form-panel">
+          <div class="stack" id="group-tv"></div>
+        </section>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-behavior" data-tab="behavior" aria-labelledby="tab-behavior" hidden>
+        <section class="panel form-panel">
+          <div class="stack" id="group-behavior"></div>
+        </section>
+      </div>
+    </form>
+
+    <!-- Stays at the bottom of the screen on the settings tabs -->
+    <div class="panel savebar" id="savebar">
       <div class="row">
         <button class="btn primary" type="submit" form="settings" id="save">Save and restart</button>
-        <button class="btn" type="button" id="checkSsh">Check SSH to the PC</button>
-        <span class="note" id="saveNote" role="status"></span>
+        <span class="note" id="saveNote" role="status">Saving restarts CouchLink. Settings that aren't here are in
+          <code>/etc/couchlink/config.toml</code>.</span>
       </div>
       <ul class="problems" id="problems" hidden></ul>
-    </section>
+    </div>
 
-    <section class="panel form-panel">
-      <h1>API keys</h1>
-      <p class="note">Scripts, phone shortcuts and Home Assistant send a key to wake the PC and put
-        it to sleep. Give each one its own key, so you can revoke one without touching the others.
-        The status page's buttons don't need one.</p>
-      <ul class="keys" id="keys"></ul>
-      <form id="newKey" class="row">
-        <label class="sr" for="keyName">Name for a new key</label>
-        <input id="keyName" placeholder="home-assistant" autocomplete="off" spellcheck="false" required>
-        <button class="btn" type="submit">Generate key</button>
-      </form>
-      <div class="newkey" id="newKeyBox" hidden>
-        <p>New key <strong id="newKeyName"></strong>. Copy it now. It can't be shown again.</p>
-        <div class="row"><code id="newKeyValue"></code><button class="btn" type="button" id="copyKey">Copy</button></div>
-      </div>
-      <span class="note" id="keyNote" role="status"></span>
-    </section>
-
-    <section class="panel form-panel">
-      <h1>Password</h1>
-      <form id="passwordForm" class="stack">
-        <label for="current">Current password</label>
-        <input id="current" type="password" autocomplete="current-password" required>
-        <label for="newPassword">New password, 8 characters or more</label>
-        <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
-        <div class="row">
-          <button class="btn" type="submit">Change password</button>
-          <span class="note" id="passwordNote" role="status"></span>
+    <div class="tabpanel" role="tabpanel" id="panel-keys" data-tab="keys" aria-labelledby="tab-keys" hidden>
+      <section class="panel form-panel">
+        <h1>API keys</h1>
+        <p class="note">Scripts, phone shortcuts and Home Assistant send a key to wake the PC and put
+          it to sleep. Give each one its own key, so you can revoke one without touching the others.
+          The status page's buttons don't need one.</p>
+        <ul class="keys" id="keys"></ul>
+        <form id="newKey" class="row">
+          <label class="sr" for="keyName">Name for a new key</label>
+          <input id="keyName" placeholder="home-assistant" autocomplete="off" spellcheck="false" required>
+          <button class="btn" type="submit">Generate key</button>
+        </form>
+        <div class="newkey" id="newKeyBox" hidden>
+          <p>New key <strong id="newKeyName"></strong>. Copy it now. It can't be shown again.</p>
+          <div class="row"><code id="newKeyValue"></code><button class="btn" type="button" id="copyKey">Copy</button></div>
         </div>
-      </form>
-    </section>
+        <span class="note" id="keyNote" role="status"></span>
+      </section>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="panel-password" data-tab="password" aria-labelledby="tab-password" hidden>
+      <section class="panel form-panel">
+        <h1>Password</h1>
+        <form id="passwordForm" class="stack">
+          <label for="current">Current password</label>
+          <input id="current" type="password" autocomplete="current-password" required>
+          <label for="newPassword">New password, 8 characters or more</label>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+          <div class="row">
+            <button class="btn" type="submit">Change password</button>
+            <span class="note" id="passwordNote" role="status"></span>
+          </div>
+        </form>
+      </section>
+    </div>
   </div>
 
   <footer>

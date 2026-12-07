@@ -11,7 +11,7 @@ Common problems, what to check, and the known limitations.
 | `scan` shows no devices, or `--setup-cec` says no CEC devices answered | CEC is off in the TV's settings, or the Pi was not connected to the TV at boot. Reboot with the TV connected. |
 | Finding the HDMI inputs doesn't hear the switch to the PC | Your TV may not announce input changes. Type the PC's input into the field, or the input number when `--setup-cec` asks. If the PC is already on screen, switch away first, then back. |
 | Find the HDMI inputs' buttons are greyed out | CouchLink isn't using the CEC adapter, and the panel says so. Turn on "A TV is plugged into the Pi", save, and look again once it has restarted. Also check that `cec-client` is installed. |
-| The finder filled in the inputs but nothing seems to change | It found the inputs you already have. Each tile says "Same as now" when an input matches the saved one, and Save these inputs only appears when something changed. |
+| The finder filled in the inputs but nothing seems to change | It found the inputs you already have. Each tile says "Same as now" when an input matches the saved one, and **Save all changes and restart** only appears when the finder changes an input or its related sleep behavior. |
 | No input changes are logged | Turn on `raw_debug` and look at what your TV sends when you switch. Make sure `watch_routing_messages` is on. |
 | The PC never wakes | Test with `wakeonlan <mac>` from the Pi. Check the BIOS and OS wake settings. Try a subnet `wol_broadcast`. |
 | `SSH ended with 255`, then `Confirmed: the PC went to sleep` | Normal. The connection drops as the PC suspends. |
@@ -29,7 +29,7 @@ Common problems, what to check, and the known limitations.
 | A script gets `Wrong API key` after you generated a new one | Generating a key with the same name replaces it. Update the key in the script, or give each script its own key. |
 | You forgot the settings page's password | Set a new one with `sudo couchlink --admin-password`. |
 | The settings page asks for a setup code you don't have | See it with `sudo couchlink --setup-code`, or set the password with `sudo couchlink --admin-password`. |
-| The status page always goes to the settings page | The settings aren't complete yet. The settings page lists what's missing under "Almost there". |
+| The status page always goes to the settings page | The settings aren't complete yet. The settings page lists what's missing under "Almost there". Each item opens the tab where you fill it in. |
 | Look it up doesn't find the PC's MAC address | The PC has to be on and on the same network as the Pi. Check the IP address. |
 | After saving settings, the page waits | CouchLink restarts to use them, which takes a few seconds, longer on a Pi Zero. If it doesn't come back, check `sudo journalctl -u couchlink.service -n 50`. A wrong value isn't saved, so a restart doesn't fail because of one. |
 | The API answers `locked_out` | 5 wrong keys came from that address within a minute. Wait a minute. |

@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 
 from helpers import BASE, HERE, REAL, Sim, assert_private, msg
-from couchlink import auth, config, setup_pc, web
+from couchlink import admin, auth, config, setup_pc, web
 
 PASSWORD = "sofa-console"
 
@@ -208,6 +208,21 @@ class AdminPageTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn('<script src="/admin.js"></script>', page)
         self.assertEqual(self.request("/admin.js")[0], 200)
+
+    def test_tabs_hold_every_group(self):
+        """The page has five tabs. The groups the script places on The PC and TV and inputs
+        are real groups, so renaming one can't quietly move it to Behavior."""
+        page = self.request("/admin")[1]
+        for tab in ("pc", "tv", "behavior", "keys", "password"):
+            self.assertIn(f'data-tab="{tab}" aria-controls="panel-{tab}"', page)
+            self.assertIn(f'id="panel-{tab}"', page)
+        for tab in ("pc", "tv", "behavior"):
+            self.assertIn(f'id="group-{tab}"', page)
+        self.assertIn('form="settings" id="save"', page)          # one Save for the three settings tabs
+        script = self.request("/admin.js")[1]
+        groups = {group for group, *_ in admin.FIELDS}
+        self.assertIn('GROUP_TABS = { "The PC": "pc", "TV and HDMI inputs": "tv" }', script)
+        self.assertLessEqual({"The PC", "TV and HDMI inputs"}, groups)
 
     def test_needs_a_login(self):
         status, body = self.request("/admin/api/state")

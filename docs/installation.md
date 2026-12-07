@@ -68,16 +68,17 @@ Wired Ethernet is the most reliable way to wake the PC. See
 
    ![The settings page's first visit, asking for the setup code and a new password](setup-first-visit.png)
 
-   An **Almost there** list then says what CouchLink still needs:
+   An **Almost there** list then says what CouchLink still needs. Each item
+   opens the tab where you fill it in:
 
-   ![The Almost there list: the PC's IP and MAC address, and the PC's and the Pi's HDMI inputs](setup-almost-there.png)
+   ![The Almost there list: the PC's IP and MAC address, and the PC's and the Pi's HDMI inputs, above the settings tabs](setup-almost-there.png)
 
-   - Fill in the PC's IP address, and press **Look it up** under the MAC address
-     to fill it in. The PC has to be on.
+   - On **The PC** tab, fill in the PC's IP address, and press **Look it up**
+     under the MAC address to fill it in. The PC has to be on.
 
-     ![The PC's settings, with the MAC address looked up from the IP address](setup-the-pc.png)
+     ![The PC tab, with the MAC address looked up from the IP address](setup-the-pc.png)
 
-   - With a TV, use **Find the HDMI inputs**. Turn the TV on, choose how the PC
+   - On the **TV and inputs** tab, use **Find the HDMI inputs**. Turn the TV on, choose how the PC
      is plugged in, press **Scan for devices**, then press **Listen for the PC**
      and switch to the PC: the TV, or the soundbar or receiver if the PC is
      plugged into one. To have the TV switch to a streaming box when the PC
@@ -87,7 +88,8 @@ Wired Ethernet is the most reliable way to wake the PC. See
 
      ![Find the HDMI inputs after a scan and a switch to the PC, with the PC, the Pi, the soundbar and the streamer found](setup-hdmi-inputs.png)
 
-   - Press **Save and restart**. CouchLink starts working.
+   - Press **Save and restart** at the bottom of the screen. It saves every
+     tab's settings. CouchLink starts working.
 
    Until this is done, CouchLink runs only the settings page. Lost the code?
    Run `sudo couchlink --setup-code` to see it again.
@@ -103,7 +105,8 @@ Wired Ethernet is the most reliable way to wake the PC. See
    sudo bash install.sh --setup-ssh
    ```
 
-   **Check SSH to the PC** on the settings page tells you whether it works.
+   **Check SSH to the PC**, on the settings page's The PC tab, tells you
+   whether it works.
 
 Rather use the terminal, or write the config yourself? See
 [Advanced setup](#advanced-setup).
